@@ -1,0 +1,23 @@
+{
+	"name": "knowledge-base",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"start:backend": "node backend/src/index.js",
+		"start:frontend": "cd frontend && npx vite --port 5472",
+		"start:fullstack": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
+		"restart:backend": "npm run stop:backend && npm run start:backend",
+		"restart:frontend": "npm run stop:frontend && npm run start:frontend",
+		"restart:fullstack": "npm run stop:fullstack && npm run start:fullstack",
+		"stop:backend": "npx kill-port 5471 2>nul &",
+		"stop:frontend": "npx kill-port 5472 2>nul &",
+		"stop:fullstack": "npm run stop:backend && npm run stop:frontend",
+		"build": "cd frontend && npx vite build",
+		"github-put-version-to-github": "git tag v%npm_package_version% && git push origin v%npm_package_version%",
+		"github-get-version-from-github": "git fetch --tags"
+	},
+	"devDependencies": {
+		"concurrently": "^10.0.0",
+		"kill-port": "^2.0.1"
+	}
+}
