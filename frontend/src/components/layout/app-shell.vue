@@ -1,5 +1,6 @@
 <script setup>
 import SidebarNav from './sidebar-nav.vue';
+import OperationsPanel from '../shared/operations-panel.vue';
 </script>
 
 <template>
@@ -8,6 +9,7 @@ import SidebarNav from './sidebar-nav.vue';
 		<main class="main-content">
 			<router-view />
 		</main>
+		<OperationsPanel />
 	</div>
 </template>
 
@@ -22,6 +24,7 @@ import SidebarNav from './sidebar-nav.vue';
 	flex: 1;
 	overflow-y: auto;
 	padding: 24px 32px;
+	padding-right: 48px;
 	background: var(--bg-primary);
 }
 </style>

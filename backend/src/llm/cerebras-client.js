@@ -1,17 +1,23 @@
 import Cerebras from '@cerebras/cerebras_cloud_sdk';
 
-const client = new Cerebras({
-	apiKey: process.env.CEREBRAS_API_KEY,
-});
+let client = null;
+let MODEL = null;
 
-const MODEL = process.env.CEREBRAS_MODEL || 'gpt-oss-120b';
+function getClient() {
+	if (!client) {
+		client = new Cerebras({ apiKey: process.env.CEREBRAS_API_KEY });
+		MODEL = process.env.CEREBRAS_MODEL || 'gpt-oss-120b';
+	}
+	return client;
+}
 
 export async function complete(prompt, { system = '', temperature = 0.3, maxTokens = 4096 } = {}) {
+	const c = getClient();
 	const messages = [];
 	if (system) messages.push({ role: 'system', content: system });
 	messages.push({ role: 'user', content: prompt });
 
-	const res = await client.chat.completions.create({
+	const res = await c.chat.completions.create({
 		model: MODEL,
 		messages,
 		temperature,
@@ -22,11 +28,12 @@ export async function complete(prompt, { system = '', temperature = 0.3, maxToke
 }
 
 export async function completeJSON(prompt, schema, { system = '', temperature = 0.2 } = {}) {
+	const c = getClient();
 	const messages = [];
 	if (system) messages.push({ role: 'system', content: system });
 	messages.push({ role: 'user', content: prompt });
 
-	const res = await client.chat.completions.create({
+	const res = await c.chat.completions.create({
 		model: MODEL,
 		messages,
 		temperature,

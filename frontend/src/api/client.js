@@ -21,11 +21,21 @@ async function request(path, options = {}) {
 	return res.json();
 }
 
+async function requestSafe(path, options = {}) {
+	try {
+		return await request(path, options);
+	} catch {
+		return null;
+	}
+}
+
 export const api = {
 	get: (path) => request(path),
 	post: (path, body) => request(path, { method: 'POST', body }),
 	patch: (path, body) => request(path, { method: 'PATCH', body }),
 	delete: (path) => request(path, { method: 'DELETE' }),
+	getSafe: (path) => requestSafe(path),
+	postSafe: (path, body) => requestSafe(path, { method: 'POST', body }),
 };
 
 export default api;

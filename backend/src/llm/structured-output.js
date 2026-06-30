@@ -1,4 +1,4 @@
-import { completeJSON } from './groq-client.js';
+import { completeJSON } from './client.js';
 
 export async function extractEntities(text) {
 	const prompt = `Extract important concepts from this text:\n\n${text}`;

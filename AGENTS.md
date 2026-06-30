@@ -59,8 +59,8 @@ Knowledge base app — ingest docs, analyze, classify, find relations, surface i
 
 - `backend/src/index.js` — Express entry, mounts all routes
 - `backend/src/db/` — connection.js (singleton), schema.sql (DDL), migrate.js
-- `backend/src/llm/` — groq-client.js (lazy-init), cerebras-client.js (fallback), prompts.js, structured-output.js
-- `backend/src/services/` — document, analysis, concept, category, relation, search, graph, chat, embedding
+- `backend/src/llm/` — client.js (unified, fallback: Groq→Cerebras, 1.5s rate limit), groq-client.js, cerebras-client.js, prompts.js, structured-output.js
+- `backend/src/services/` — document, analysis, concept, category, relation, search, graph, chat, embedding, operation-log
 - `backend/src/routes/` — one file per resource group
 - `backend/.env` — GROQ_API_KEY, CEREBRAS_API_KEY, DB_PATH
 
@@ -78,7 +78,7 @@ Key endpoints:
 ## Frontend structure
 
 - `frontend/src/views/` — dashboard, documents, graph, search, chat
-- `frontend/src/components/` — layout/ (app-shell, sidebar-nav, page-header), shared/ (stat-card, loading-spinner, tag-badge), documents/ (review-modal)
+- `frontend/src/components/` — layout/ (app-shell, sidebar-nav, page-header), shared/ (stat-card, loading-spinner, tag-badge, operations-panel), documents/ (review-modal)
 - `frontend/src/api/client.js` — fetch wrapper with `/api` base URL
 - `frontend/src/router/index.js` — lazy-loaded routes
 - `frontend/src/assets/styles/variables.css` — design tokens (pastel/matte palette)

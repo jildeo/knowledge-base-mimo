@@ -1,6 +1,7 @@
 import db from '../db/connection.js';
 import { extractEntities, classifyDocument, summarizeText, extractRelations } from '../llm/structured-output.js';
 import { embed, serializeEmbedding } from './embedding-service.js';
+import { addOperation } from './operation-log.js';
 
 export async function analyzeDocument(docId) {
 	const doc = db.prepare('SELECT * FROM documents WHERE id = ?').get(docId);
@@ -8,19 +9,40 @@ export async function analyzeDocument(docId) {
 
 	db.prepare('UPDATE documents SET status = ? WHERE id = ?').run('analyzing', docId);
 
+	addOperation({
+		type: 'analysis',
+		action: 'start',
+		status: 'running',
+		detail: `Analyzing "${doc.filename}"`,
+	});
+
 	const chunks = db.prepare('SELECT * FROM chunks WHERE document_id = ? ORDER BY chunk_index').all(docId);
 	const categories = db.prepare('SELECT * FROM categories').all();
 
-	// Load existing data for inconsistency detection
 	const existingConcepts = db.prepare('SELECT * FROM concepts').all();
 	const existingRelations = db.prepare('SELECT * FROM relations').all();
+
+	addOperation({
+		type: 'analysis',
+		action: 'context',
+		status: 'success',
+		detail: `${chunks.length} chunks, ${existingConcepts.length} existing concepts, ${existingRelations.length} existing relations`,
+	});
 
 	const allExtractedConcepts = [];
 	const allExtractedClassifications = [];
 	const chunkSummaries = [];
 
-	for (const chunk of chunks) {
+	for (let i = 0; i < chunks.length; i++) {
+		const chunk = chunks[i];
 		try {
+			addOperation({
+				type: 'analysis',
+				action: 'chunk',
+				status: 'running',
+				detail: `Processing chunk ${i + 1}/${chunks.length}`,
+			});
+
 			const entityResult = await extractEntities(chunk.content);
 			const concepts = entityResult.concepts || [];
 			allExtractedConcepts.push(...concepts);
@@ -50,19 +72,51 @@ export async function analyzeDocument(docId) {
 				VALUES (?, ?, 'full_analysis', ?)`)
 				.run(docId, chunk.id, JSON.stringify({ concepts, classifications, summary: summaryResult.summary }));
 
+			addOperation({
+				type: 'analysis',
+				action: 'chunk',
+				status: 'success',
+				detail: `Chunk ${i + 1}: ${concepts.length} concepts, ${classifications.length} categories`,
+			});
+
 		} catch (err) {
 			console.error(`Error analyzing chunk ${chunk.id}:`, err.message);
+			addOperation({
+				type: 'analysis',
+				action: 'chunk',
+				status: 'error',
+				detail: `Chunk ${i + 1} failed: ${err.message}`,
+			});
 		}
 	}
 
-	// Extract relations
 	let extractedRelations = [];
 	if (allExtractedConcepts.length > 1) {
+		addOperation({
+			type: 'analysis',
+			action: 'relations',
+			status: 'running',
+			detail: `Extracting relations for ${allExtractedConcepts.length} concepts`,
+		});
+
 		try {
 			const relResult = await extractRelations(allExtractedConcepts, doc.raw_text);
 			extractedRelations = relResult.relations || [];
+
+			addOperation({
+				type: 'analysis',
+				action: 'relations',
+				status: 'success',
+				detail: `Found ${extractedRelations.length} relations`,
+			});
 		} catch (err) {
 			console.error('Error extracting relations:', err.message);
+			addOperation({
+				type: 'analysis',
+				action: 'relations',
+				status: 'error',
+				detail: `Relation extraction failed: ${err.message}`,
+			});
 		}
 	}
 
@@ -85,6 +139,13 @@ export async function analyzeDocument(docId) {
 	// Store review payload, set status to reviewing
 	db.prepare('UPDATE documents SET review_payload = ?, status = ?, updated_at = datetime(\'now\') WHERE id = ?')
 		.run(JSON.stringify(reviewPayload), 'reviewing', docId);
+
+	addOperation({
+		type: 'analysis',
+		action: 'complete',
+		status: 'success',
+		detail: `Analysis complete: ${reviewPayload.concepts.length} concepts, ${reviewPayload.relations.length} relations, ${reviewPayload.categories.length} categories`,
+	});
 
 	return db.prepare('SELECT * FROM documents WHERE id = ?').get(docId);
 }

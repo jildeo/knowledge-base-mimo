@@ -1,4 +1,4 @@
-import { complete } from '../llm/groq-client.js';
+import { complete } from '../llm/client.js';
 import { searchChunksForRAG } from './search-service.js';
 import db from '../db/connection.js';
 

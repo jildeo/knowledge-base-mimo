@@ -9,9 +9,8 @@ const loading = ref(true);
 
 onMounted(async () => {
 	try {
-		stats.value = await api.get('/dashboard/stats');
-	} catch (e) {
-		console.error('Failed to load stats:', e);
+		const data = await api.getSafe('/dashboard/stats');
+		if (data) stats.value = data;
 	} finally {
 		loading.value = false;
 	}

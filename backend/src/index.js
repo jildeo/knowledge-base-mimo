@@ -14,6 +14,7 @@ import searchRouter from './routes/search.js';
 import graphRouter from './routes/graph.js';
 import chatRouter from './routes/chat.js';
 import dashboardRouter from './routes/dashboard.js';
+import operationsRouter from './routes/operations.js';
 
 const app = express();
 const PORT = process.env.PORT || 5471;
@@ -31,6 +32,7 @@ app.use('/api/search', searchRouter);
 app.use('/api/graph', graphRouter);
 app.use('/api/chat', chatRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/operations', operationsRouter);
 
 app.get('/api/health', (req, res) => {
 	res.json({ status: 'ok', timestamp: new Date().toISOString() });
